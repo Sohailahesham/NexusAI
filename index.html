@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>NexusAI — Advanced AI Chat</title>
+        <meta name="description"
+            content="Advanced AI Chat Application with multi-model and multimodal support">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+            rel="stylesheet">
+        <link
+            href="https://fonts.googleapis.com/icon?family=Material+Icons+Round"
+            rel="stylesheet">
+        <link rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark-dimmed.min.css">
+        <link rel="stylesheet" href="styles.css">
+        <script src="config.js"></script>
+        <script src="theme.js"></script>
+    </head>
+    <body>
+        <div class="app-container" id="app">
+
+            <!-- ─── Sidebar ─── -->
+            <aside class="sidebar" id="sidebar">
+                <div class="sidebar-header">
+                    <button id="new-chat-btn" class="new-chat-btn"
+                        title="New Chat">
+                        <span class="material-icons-round">add</span>
+                        New Chat
+                    </button>
+                </div>
+                <div class="chat-list" id="chat-list"></div>
+                <div class="sidebar-footer">
+                    <button id="delete-all-chats-btn" class="sidebar-footer-btn"
+                        title="Delete all chats">
+                        <span class="material-icons-round">delete_forever</span>
+                        Clear all chats
+                    </button>
+                </div>
+            </aside>
+
+            <!-- ─── Sidebar Overlay (mobile) ─── -->
+            <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+            <!-- ─── Main Content ─── -->
+            <div class="main-content" id="main-content">
+
+                <!-- ─── Toolbar ─── -->
+                <header class="toolbar" id="toolbar">
+                    <div class="toolbar-left">
+                        <button id="sidebar-toggle-btn" class="icon-btn"
+                            title="Toggle sidebar">
+                            <span class="material-icons-round">menu</span>
+                        </button>
+                        <span
+                            class="logo-icon material-icons-round">auto_awesome</span>
+                        <h1 class="logo-text">NexusAI</h1>
+                    </div>
+                    <div class="toolbar-center">
+                        <select id="model-select"
+                            title="Select AI Model"></select>
+                    </div>
+                    <div class="toolbar-right">
+                        <button id="clear-chat-btn" class="icon-btn"
+                            title="Clear chat">
+                            <span
+                                class="material-icons-round">delete_sweep</span>
+                        </button>
+                        <button id="theme-toggle-btn" class="icon-btn"
+                            title="Toggle theme">
+                            <span class="material-icons-round">dark_mode</span>
+                        </button>
+                        <button id="settings-btn" class="icon-btn"
+                            title="Settings">
+                            <span class="material-icons-round">settings</span>
+                        </button>
+                    </div>
+                </header>
+
+                <!-- ─── Chat Area ─── -->
+                <main class="chat-area" id="chat-area">
+                    <div class="welcome-screen" id="welcome-screen">
+                        <div class="welcome-icon"><span
+                                class="material-icons-round">auto_awesome</span></div>
+                        <h2>Welcome to NexusAI</h2>
+                        <p class="welcome-sub">Choose a model and start
+                            chatting. Configure API keys in Settings.</p>
+                        <div class="quick-prompts">
+                            <button class="quick-prompt"
+                                data-prompt="Explain quantum computing in simple terms">💡
+                                Explain quantum computing</button>
+                            <button class="quick-prompt"
+                                data-prompt="Write a creative short story about time travel">✍️
+                                Write a creative story</button>
+                            <button class="quick-prompt"
+                                data-prompt="Help me debug my JavaScript code">🐛
+                                Debug my code</button>
+                            <button class="quick-prompt"
+                                data-prompt="Create a healthy meal plan for the week">🍽️
+                                Create a meal plan</button>
+                        </div>
+                    </div>
+                    <div class="messages-container"
+                        id="messages-container"></div>
+                </main>
+
+                <!-- ─── Attachments Preview ─── -->
+                <div class="attachments-bar" id="attachments-bar"></div>
+
+                <!-- ─── Input Area ─── -->
+                <footer class="input-area" id="input-area">
+                    <div class="input-wrapper">
+                        <div class="input-row">
+                            <button id="attach-image-btn" class="input-icon-btn"
+                                title="Attach image">
+                                <span class="material-icons-round">image</span>
+                            </button>
+                            <button id="attach-file-btn" class="input-icon-btn"
+                                title="Attach file">
+                                <span
+                                    class="material-icons-round">attach_file</span>
+                            </button>
+                            <input type="file" id="image-input" accept="image/*"
+                                multiple hidden>
+                            <input type="file" id="file-input"
+                                accept=".txt,.pdf,.md,.csv,.json,.js,.py,.html,.css"
+                                hidden>
+
+                            <textarea id="user-input"
+                                placeholder="Message NexusAI..."
+                                rows="1"></textarea>
+
+                            <button id="mic-btn" class="input-icon-btn"
+                                title="Voice input">
+                                <span class="material-icons-round">mic</span>
+                            </button>
+                            <button id="send-btn" class="send-btn"
+                                title="Send message" disabled>
+                                <span
+                                    class="material-icons-round">arrow_upward</span>
+                            </button>
+                        </div>
+                    </div>
+                    <p class="disclaimer">NexusAI can make mistakes. Check
+                        important info. Use <code>/image prompt</code> for image
+                        generation.</p>
+                </footer>
+
+                <!-- ─── Stop Button (shown during streaming) ─── -->
+                <button id="stop-btn" class="stop-btn" style="display:none;">
+                    <span class="material-icons-round">stop</span> Stop
+                    generating
+                </button>
+
+            </div><!-- /.main-content -->
+        </div>
+
+        <!-- ─── Settings Modal ─── -->
+        <div class="modal-overlay" id="settings-modal">
+            <div class="modal">
+                <div class="modal-header">
+                    <h2><span class="material-icons-round">settings</span>
+                        Settings</h2>
+                    <button class="modal-close-btn" id="settings-close-btn">
+                        <span class="material-icons-round">close</span>
+                    </button>
+                </div>
+                <div class="modal-body" id="settings-body"></div>
+                <div class="modal-footer">
+                    <button id="settings-save-btn" class="btn-primary">Save
+                        Settings</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ─── Toast Container ─── -->
+        <div id="toast-container"></div>
+
+        <!-- ─── External Libraries ─── -->
+        <script
+            src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+        <script
+            src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+        <!-- ─── App Scripts ─── -->
+        <script src="chat.js"></script>
+        <script src="api.js"></script>
+        <script src="multimodal.js"></script>
+        <script src="ui.js"></script>
+        <script src="app.js"></script>
+    </body>
+</html>
