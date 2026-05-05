@@ -20,7 +20,13 @@ var ChatApp = window.ChatApp || {};
   }
 
   /* ─── Initialization ─── */
-  document.addEventListener("DOMContentLoaded", function () {
+  document.addEventListener("DOMContentLoaded", async function () {
+    // Wait for config to load from server first
+    if (ChatApp.Config && ChatApp.Config.initAsync) {
+      await ChatApp.Config.initAsync();
+      console.log("[App] Config loaded successfully");
+    }
+
     UI.initMarked();
     UI.renderModelSelector();
     UI.renderChatList();
@@ -31,6 +37,24 @@ var ChatApp = window.ChatApp || {};
 
     bindEvents();
     setupTextarea();
+
+    // Initialize sidebar state for mobile
+    initializeSidebarForMobile();
+  });
+
+  /** Close sidebar on mobile on initial load */
+  function initializeSidebarForMobile() {
+    if (window.innerWidth <= 768) {
+      UI.closeSidebar();
+    }
+  }
+
+  /** Handle window resize to manage sidebar visibility */
+  window.addEventListener("resize", function () {
+    if (window.innerWidth > 768) {
+      // Desktop: always show sidebar
+      UI.openSidebar();
+    }
   });
 
   /** Migrate the old hardcoded key if settings are empty */

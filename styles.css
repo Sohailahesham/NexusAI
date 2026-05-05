@@ -135,10 +135,39 @@ body {
     opacity 0.3s ease;
   z-index: 200;
   flex-shrink: 0;
+  position: relative;
 }
+/* On mobile, sidebar is hidden by default */
+@media (max-width: 768px) {
+  .sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    transform: translateX(-100%);
+    width: 280px;
+    min-width: 280px;
+    box-shadow: var(--shadow-lg);
+  }
+  /* Show sidebar when open class is added */
+  .sidebar.open {
+    transform: translateX(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+/* On desktop, sidebar is always visible */
+@media (min-width: 769px) {
+  .sidebar {
+    position: relative;
+    transform: translateX(0) !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
+}
+/* Fallback for collapsed state (legacy) */
 .sidebar.collapsed {
   transform: translateX(-100%);
-  position: absolute;
   opacity: 0;
   pointer-events: none;
 }
@@ -321,9 +350,15 @@ body {
   background: rgba(0, 0, 0, 0.5);
   z-index: 150;
   backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
 }
 .sidebar-overlay.visible {
   display: block;
+  opacity: 1;
+  pointer-events: auto;
   animation: fadeIn 0.2s ease;
 }
 
@@ -1252,31 +1287,80 @@ body {
 
 /* ─── Responsive ─── */
 
-/* On mobile: sidebar overlays content */
-@media (max-width: 768px) {
-  .sidebar {
-    position: fixed;
-    left: 0;
-    top: 0;
-    transform: translateX(-100%);
-    box-shadow: var(--shadow-lg);
-    z-index: 200;
+/* Mobile improvements - Extra small screens */
+@media (max-width: 480px) {
+  :root {
+    --toolbar-h: 52px;
   }
-  .sidebar.open {
-    transform: translateX(0);
-    opacity: 1;
-    pointer-events: auto;
+  
+  .sidebar {
+    width: 100vw !important;
+    max-width: 320px;
+  }
+  
+  .toolbar {
+    padding: 0 12px;
+  }
+  
+  .toolbar-left {
+    gap: 6px;
+  }
+  
+  .logo-icon {
+    font-size: 22px;
+  }
+  
+  .logo-text {
+    display: none;
+  }
+  
+  .toolbar-center {
+    padding: 0 8px;
+  }
+  
+  #model-select {
+    min-width: 120px;
+    max-width: 160px;
+    padding: 6px 28px 6px 10px;
+    font-size: 12px;
+  }
+  
+  .input-area {
+    padding: 8px;
+  }
+  
+  .messages-container {
+    padding: 12px 8px;
+  }
+  
+  .message-wrapper {
+    padding: 8px 0;
   }
 }
 
-/* On desktop: sidebar sits beside content */
+/* Mobile improvements - Small screens (portrait phones) */
+@media (max-width: 640px) {
+  #model-select {
+    min-width: 140px;
+    max-width: 180px;
+  }
+}
+
+/* Tablet and up - Hide overlay, show sidebar */
 @media (min-width: 769px) {
   .sidebar-overlay {
     display: none !important;
   }
-  .sidebar.collapsed {
-    transform: translateX(-100%);
-    position: absolute;
+  
+  .sidebar {
+    position: relative !important;
+    transform: translateX(0) !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
+  
+  .logo-text {
+    display: block;
   }
 }
 

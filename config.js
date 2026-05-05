@@ -38,6 +38,32 @@ ChatApp.Config = (function () {
   };
 
   /**
+   * Load API keys from server environment variables
+   */
+  async function loadFromServer() {
+    try {
+      const response = await fetch("/api/config");
+      if (!response.ok) throw new Error("Failed to load config from server");
+
+      const serverConfig = await response.json();
+
+      // Map server config to storage keys
+      const envConfig = {
+        GROQ_API_KEY: serverConfig.groqApiKey,
+        OPENAI_API_KEY: serverConfig.openaiApiKey,
+        GROQ_MODEL: serverConfig.groqModelDefault,
+        OPENAI_MODEL: serverConfig.openaiModelDefault,
+        DEBUG_MODE: serverConfig.debugMode,
+      };
+
+      return envConfig;
+    } catch (err) {
+      console.warn("[Config] Could not load from server:", err.message);
+      return {};
+    }
+  }
+
+  /**
    * Initialize config from environment or localStorage
    */
   function init(envConfig = {}) {
@@ -51,6 +77,14 @@ ChatApp.Config = (function () {
     if (DEFAULTS.DEBUG_MODE) {
       console.log("[Config] Initialized with defaults:", DEFAULTS);
     }
+  }
+
+  /**
+   * Initialize config asynchronously (loads from server first)
+   */
+  async function initAsync() {
+    const serverConfig = await loadFromServer();
+    init(serverConfig);
   }
 
   /**
@@ -192,6 +226,8 @@ ChatApp.Config = (function () {
     KEYS,
     DEFAULTS,
     init,
+    initAsync,
+    loadFromServer,
     get,
     set,
     getLocal,
@@ -207,11 +243,11 @@ ChatApp.Config = (function () {
   };
 })();
 
-// Auto-initialize on load
+// Auto-initialize on load (async to load from server)
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", () => {
-    ChatApp.Config.init();
+    ChatApp.Config.initAsync();
   });
 } else {
-  ChatApp.Config.init();
+  ChatApp.Config.initAsync();
 }

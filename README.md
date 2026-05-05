@@ -2,6 +2,36 @@
 
 A modern, feature-rich web-based AI chat application with multi-provider API support, multiple AI models, multimodal capabilities, and a beautiful dual-theme interface.
 
+## 🚀 Quick Start
+
+### Setup
+1. Make sure you have Node.js installed
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
+
+3. Configure your API key in `.env` file:
+   ```env
+   GROQ_API_KEY=your_groq_api_key_here
+   ```
+   Get your Groq API key from: https://console.groq.com
+
+4. Start the server:
+   ```bash
+   npm start
+   ```
+
+5. Open your browser and navigate to:
+   ```
+   http://localhost:3000
+   ```
+
+### Default Configuration
+- **Default Provider**: Groq ✅
+- **Default Model**: Llama 3.3 70B
+- **API Key Source**: Automatically loaded from `.env` file
+
 ## ✨ Features
 
 - **🤖 Multi-Provider Support**: Seamlessly switch between different AI providers (Groq, OpenAI, etc.)

@@ -91,6 +91,8 @@ ChatApp.UI = (function () {
     if (!select) return;
     select.innerHTML = "";
     var providers = ChatApp.API.PROVIDERS;
+    var groqFirstModel = null;
+
     for (var key in providers) {
       var prov = providers[key];
       var group = document.createElement("optgroup");
@@ -100,13 +102,24 @@ ChatApp.UI = (function () {
         opt.value = model.id;
         opt.textContent = model.name + (model.vision ? " 👁" : "");
         group.appendChild(opt);
+
+        // Save the first Groq model as default
+        if (key === "groq" && !groqFirstModel) {
+          groqFirstModel = model.id;
+        }
       });
       select.appendChild(group);
     }
 
-    // Restore last selected
+    // Restore last selected, or default to first Groq model
     var saved = localStorage.getItem("nexusai_selected_model");
-    if (saved) select.value = saved;
+    if (saved) {
+      select.value = saved;
+    } else if (groqFirstModel) {
+      select.value = groqFirstModel;
+      localStorage.setItem("nexusai_selected_model", groqFirstModel);
+    }
+
     select.addEventListener("change", function () {
       localStorage.setItem("nexusai_selected_model", select.value);
     });
@@ -628,23 +641,29 @@ ChatApp.UI = (function () {
   function openSidebar() {
     var sidebar = $("sidebar");
     var overlay = $("sidebar-overlay");
-    if (sidebar) sidebar.classList.remove("collapsed");
+    if (sidebar) {
+      sidebar.classList.add("open");
+      sidebar.classList.remove("collapsed");
+    }
     if (overlay) overlay.classList.add("visible");
   }
 
   function closeSidebar() {
     var sidebar = $("sidebar");
     var overlay = $("sidebar-overlay");
-    if (sidebar) sidebar.classList.add("collapsed");
+    if (sidebar) {
+      sidebar.classList.remove("open");
+      sidebar.classList.add("collapsed");
+    }
     if (overlay) overlay.classList.remove("visible");
   }
 
   function toggleSidebar() {
     var sidebar = $("sidebar");
-    if (sidebar && sidebar.classList.contains("collapsed")) {
-      openSidebar();
-    } else {
+    if (sidebar && sidebar.classList.contains("open")) {
       closeSidebar();
+    } else {
+      openSidebar();
     }
   }
 

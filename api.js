@@ -91,13 +91,27 @@ ChatApp.API = (function () {
     baseUrl: "https://api.bfl.ai/v1",
   };
 
-  /** Get API key from localStorage */
+  /** Get API key from Config module */
   function getApiKey(providerId) {
+    // Use Config module if available, fallback to localStorage
+    if (typeof ChatApp !== "undefined" && ChatApp.Config) {
+      var key = ChatApp.Config.getApiKey(providerId);
+      if (key) return key;
+    }
+
+    // Fallback to direct localStorage
     return localStorage.getItem("nexusai_key_" + providerId) || "";
   }
 
-  /** Set API key in localStorage */
+  /** Set API key via Config module */
   function setApiKey(providerId, key) {
+    // Use Config module if available
+    if (typeof ChatApp !== "undefined" && ChatApp.Config) {
+      ChatApp.Config.setApiKey(providerId, key);
+      return;
+    }
+
+    // Fallback to direct localStorage
     if (key) {
       localStorage.setItem("nexusai_key_" + providerId, key);
     } else {
